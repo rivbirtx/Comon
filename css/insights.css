@@ -1,0 +1,60 @@
+
+/* =================================
+   KOMPONEN: WAWASAN KEUANGAN
+================================= */
+
+/* Grid wawasan keuangan */
+.insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+
+/* =================================
+   KOMPONEN: KARTU WAWASAN
+================================= */
+
+/* Kartu wawasan */
+.ins {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+/* Deskripsi wawasan */
+.ins p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Nilai atau angka wawasan */
+.ins h4 {
+    font-size: 18px;
+    margin: 2px 0;
+}
+
+/* Keterangan tambahan */
+.ins small {
+    color: var(--muted);
+}
+
+
+/* =================================
+   KOMPONEN: STATUS WAWASAN
+================================= */
+
+/* Status baik */
+.ins.good h4 {
+    color: var(--inc);
+}
+
+/* Status buruk */
+.ins.bad h4 {
+    color: var(--exp);
+}
+
+/* Status peringatan */
+.ins.warn h4 {
+    color: #D97706;
+}

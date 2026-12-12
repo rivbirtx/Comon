@@ -1,0 +1,99 @@
+
+/* =================================
+   KOMPONEN: MODAL, TOAST, DAN OVERLAY
+================================= */
+
+
+/* =================================
+   KOMPONEN: MODAL
+================================= */
+
+/* Tampilan dasar modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .5);
+
+    display: none;
+    place-items: center;
+
+    z-index: 50;
+    padding: 16px;
+}
+
+/* Modal dalam keadaan aktif */
+.modal.show {
+    display: grid;
+}
+
+
+/* =================================
+   KOMPONEN: KOTAK MODAL
+================================= */
+
+/* Tampilan kotak modal */
+.modal-box {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+
+    overflow: auto;
+
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+}
+
+/* Modal ukuran kecil */
+.modal-box.small {
+    max-width: 400px;
+}
+
+/* Judul modal */
+.modal-box h2 {
+    margin-bottom: 14px;
+    font-size: 20px;
+}
+
+
+/* =================================
+   KOMPONEN: TOAST / NOTIFIKASI
+================================= */
+
+/* Tampilan dasar toast */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+
+    transform: translate(-50%, 30px);
+
+    background: #0F172A;
+    color: #fff;
+
+    padding: 10px 20px;
+    border-radius: 10px;
+
+    opacity: 0;
+    transition: .25s;
+
+    z-index: 60;
+    pointer-events: none;
+}
+
+/* Toast dalam keadaan aktif */
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* =================================
+   KOMPONEN: OVERLAY
+================================= */
+
+.scrim {
+    display: none;
+}

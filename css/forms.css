@@ -1,0 +1,120 @@
+
+/* =================================
+   FORM, INPUT, DAN FILTER
+================================= */
+
+
+/* =================================
+   KOMPONEN: INPUT, SELECT, TEXTAREA
+================================= */
+
+/* Pengaturan dasar elemen form */
+select,
+input,
+textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    width: 100%;
+}
+
+/* Select pada bagian top */
+.top select {
+    width: auto;
+}
+
+
+/* =================================
+   KOMPONEN: FOCUS FORM
+================================= */
+
+/* Efek ketika elemen form dipilih */
+select:focus,
+input:focus,
+textarea:focus {
+    outline: 2px solid rgba(37, 99, 235, .35);
+    border-color: var(--primary);
+}
+
+
+/* =================================
+   KOMPONEN: LABEL
+================================= */
+
+/* Pengaturan label */
+label {
+    display: block;
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* Input di dalam label */
+label input,
+label select,
+label textarea {
+    margin-top: 5px;
+    font-weight: 400;
+}
+
+
+/* =================================
+   KOMPONEN: FILTER
+================================= */
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+}
+
+/* Label dalam filter */
+.filters label {
+    margin: 0;
+}
+
+/* Input dalam filter */
+.filters label input {
+    margin-top: 3px;
+}
+
+
+/* =================================
+   KOMPONEN: FORM GRID
+================================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    margin-bottom: 6px;
+}
+
+
+/* =================================
+   KOMPONEN: DUA KOLOM
+================================= */
+
+.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+
+/* =================================
+   KOMPONEN: PESAN ERROR
+================================= */
+
+.err {
+    display: block;
+    color: var(--exp);
+    font-weight: 400;
+    min-height: 0;
+    margin-top: 3px;
+}

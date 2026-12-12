@@ -1,0 +1,106 @@
+
+/* =================================
+   RESPONSIVE: TABLET & SMARTPHONE
+================================= */
+
+
+/* =================================
+   RESPONSIVE: TABLET
+   Maksimal lebar layar 1100px
+================================= */
+
+@media (max-width: 1100px) {
+
+    /* Grid kartu menjadi 2 kolom */
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Grid utama menjadi 1 kolom */
+    .grid2,
+    .grid2.b {
+        grid-template-columns: 1fr;
+    }
+
+    /* Filter menjadi 3 kolom */
+    .filters {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
+
+/* =================================
+   RESPONSIVE: TABLET KECIL
+   Maksimal lebar layar 820px
+================================= */
+
+@media (max-width: 820px) {
+
+    /* Sembunyikan sidebar ke sebelah kiri */
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    /* Tampilkan sidebar ketika aktif */
+    .sidebar.open {
+        transform: none;
+    }
+
+    /* Overlay ketika sidebar dibuka */
+    .scrim.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, .4);
+        z-index: 20;
+    }
+
+    /* Area utama memenuhi lebar layar */
+    main {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    /* Tampilkan tombol hamburger */
+    .burger {
+        display: inline-grid;
+    }
+
+    /* Area tombol bagian kanan header */
+    .top-r {
+        width: 100%;
+    }
+
+    /* Tombol header menyesuaikan ruang */
+    .top-r .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* Sembunyikan nama profil */
+    .profile b {
+        display: none;
+    }
+}
+
+
+/* =================================
+   RESPONSIVE: SMARTPHONE
+   Maksimal lebar layar 560px
+================================= */
+
+@media (max-width: 560px) {
+
+    /* Grid menjadi 1 kolom */
+    .cards,
+    .form-grid,
+    .two,
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    /* Ukuran judul halaman diperkecil */
+    .ttl h1 {
+        font-size: 20px;
+    }
+}

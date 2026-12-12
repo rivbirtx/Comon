@@ -1,0 +1,112 @@
+
+/* =================================
+   TOMBOL
+================================= */
+
+/* Tombol utama */
+.btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Efek hover tombol */
+.btn:hover {
+    border-color: var(--primary);
+}
+
+/* Tombol primary */
+.btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.btn.primary:hover {
+    filter: brightness(1.1);
+}
+
+/* Tombol danger */
+.btn.danger {
+    background: var(--exp);
+    border-color: var(--exp);
+    color: #fff;
+}
+
+/* Ukuran ikon dalam tombol */
+.btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* =================================
+   TOMBOL IKON
+================================= */
+
+.icon-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+
+    display: inline-grid;
+}
+
+/* Efek hover tombol ikon */
+.icon-btn:hover {
+    background: rgba(37, 99, 235, .1);
+    color: var(--primary);
+}
+
+/* Efek hover tombol hapus */
+.icon-btn.del:hover {
+    background: #FEE2E2;
+    color: var(--exp);
+}
+
+/* Ukuran ikon */
+.icon-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* =================================
+   TOMBOL MENU
+================================= */
+
+.burger {
+    display: none;
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+
+/* =================================
+   KELOMPOK TOMBOL
+================================= */
+
+.btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+/* Kelompok tombol rata kanan */
+.btn-row.end {
+    justify-content: flex-end;
+    margin-top: 16px;
+}

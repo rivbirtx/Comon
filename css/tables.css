@@ -1,0 +1,156 @@
+
+/* =================================
+   KOMPONEN: TABEL, BADGE, DAN WARNA NOMINAL
+================================= */
+
+
+/* =================================
+   KOMPONEN: PEMBUNGKUS TABEL
+================================= */
+
+/* Memungkinkan tabel digulir secara horizontal */
+.tbl-wrap {
+    overflow-x: auto;
+}
+
+
+/* =================================
+   KOMPONEN: TABEL
+================================= */
+
+/* Pengaturan dasar tabel */
+.tbl {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Header tabel */
+.tbl th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+/* Isi tabel */
+.tbl td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+/* Bagian footer tabel */
+.tbl tfoot td {
+    border-top: 2px solid var(--line);
+    border-bottom: 0;
+}
+
+
+/* =================================
+   KOMPONEN: PERATAAN TEKS
+================================= */
+
+/* Teks rata kanan */
+.r {
+    text-align: right;
+}
+
+/* Header tabel rata kanan */
+.tbl th.r {
+    text-align: right;
+}
+
+
+/* =================================
+   KOMPONEN: WARNA NOMINAL
+================================= */
+
+/* Pengaturan dasar nominal */
+.amt {
+    font-weight: 600;
+}
+
+/* Nominal pemasukan */
+.amt.income {
+    color: var(--inc);
+}
+
+/* Nominal pengeluaran */
+.amt.expense {
+    color: var(--exp);
+}
+
+/* Nominal tabungan */
+.amt.saving {
+    color: var(--primary);
+}
+
+
+/* =================================
+   KOMPONEN: PILL / LABEL KATEGORI
+================================= */
+
+/* Pengaturan dasar pill */
+.pill {
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Pill pemasukan */
+.pill.income {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+/* Pill pengeluaran */
+.pill.expense {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Pill tabungan */
+.pill.saving {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+
+/* =================================
+   KOMPONEN: BADGE
+================================= */
+
+.badge {
+    font-size: 10px;
+    background: #FEF3C7;
+    color: #92400E;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+
+/* =================================
+   KOMPONEN: AKSI TABEL
+================================= */
+
+/* Menjaga tombol aksi tetap dalam satu baris */
+.acts {
+    white-space: nowrap;
+}
+
+
+/* =================================
+   KOMPONEN: DATA KOSONG
+================================= */
+
+/* Tampilan ketika tabel tidak memiliki data */
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px !important;
+}

@@ -76,6 +76,6 @@ const Dash = {
     this.savingBox($('saveBox'), s.saving);
     this.savingBox($('saveBox2'), s.saving);
     Tx.fill($('recentBody'), Tx.sorted(this.inPeriod(p)).slice(0, 5), 'Belum ada transaksi pada periode ini.');
-    this.budgets(p); this.report();
+    this.budgets(p); this.report(); Insights.render(p);
   }
 };

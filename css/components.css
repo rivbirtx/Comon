@@ -1,0 +1,306 @@
+
+/* =================================
+   KOMPONEN: KARTU (CARD)
+================================= */
+
+/* Kartu utama */
+.card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+
+/* Judul di dalam kartu */
+.card h3 {
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+
+/* =================================
+   KOMPONEN: KUMPULAN KARTU
+================================= */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+
+/* =================================
+   KOMPONEN: STATISTIK
+================================= */
+
+.stat {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+}
+
+/* Paragraf statistik */
+.stat p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Judul statistik */
+.stat h2 {
+    font-size: 20px;
+}
+
+
+/* =================================
+   KOMPONEN: IKON
+================================= */
+
+.ico {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+
+    display: grid;
+    place-items: center;
+
+    flex: none;
+}
+
+/* Warna ikon biru */
+.blue .ico {
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+/* Warna ikon hijau */
+.green .ico {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+/* Warna ikon merah */
+.red .ico {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+/* Warna ikon kuning */
+.amber .ico {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+
+/* =================================
+   KOMPONEN: GRID / TATA LETAK
+================================= */
+
+.grid2 {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 20px;
+}
+
+/* Variasi grid dengan perbandingan 2:3 */
+.grid2.b {
+    grid-template-columns: 2fr 3fr;
+}
+
+
+/* =================================
+   KOMPONEN: GRAFIK (CHART)
+================================= */
+
+.chart-box {
+    height: 280px;
+    position: relative;
+}
+
+/* Grafik ukuran kecil */
+.chart-box.sm {
+    height: 200px;
+}
+
+
+/* =================================
+   KOMPONEN: LEGENDA GRAFIK
+================================= */
+
+.legend {
+    list-style: none;
+    padding: 0;
+    margin-top: 14px;
+
+    display: grid;
+    gap: 6px;
+}
+
+/* Item legenda */
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+/* Teks tebal dalam legenda */
+.legend b {
+    margin-left: auto;
+    font-weight: 500;
+}
+
+/* Teks keterangan legenda */
+.legend em {
+    width: 52px;
+    text-align: right;
+    color: var(--muted);
+    font-style: normal;
+}
+
+
+/* =================================
+   KOMPONEN: TITIK WARNA
+================================= */
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+
+/* =================================
+   KOMPONEN: WARNA TEKS
+================================= */
+
+.muted {
+    color: var(--muted);
+}
+
+/* Teks peringatan */
+.over {
+    color: var(--exp);
+    font-weight: 600;
+}
+
+
+/* =================================
+   KOMPONEN: HEADER BARIS
+================================= */
+
+.row-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+/* Judul header */
+.row-h h3 {
+    margin: 0;
+}
+
+/* Link pada header */
+.row-h a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+
+/* =================================
+   KOMPONEN: NILAI / SUMMARY
+================================= */
+
+.sv {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+/* Angka summary */
+.sv h2 {
+    font-size: 22px;
+}
+
+
+/* =================================
+   KOMPONEN: PROGRESS BAR
+================================= */
+
+.bar {
+    height: 10px;
+    background: var(--line);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+/* Bagian progress yang terisi */
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+    transition: width .4s;
+}
+
+/* Progress bar peringatan */
+.bar.warn span {
+    background: #F59E0B;
+}
+
+/* Progress bar berbahaya */
+.bar.bad span {
+    background: var(--exp);
+}
+
+
+/* =================================
+   KOMPONEN: FORM INLINE
+================================= */
+
+.inline-form {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+    max-width: 460px;
+}
+
+/* Label dalam form */
+.inline-form label {
+    flex: 1;
+    margin: 0;
+}
+
+
+/* =================================
+   KOMPONEN: GRID ANGGARAN
+================================= */
+
+.bud-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+
+/* =================================
+   KOMPONEN: KARTU ANGGARAN
+================================= */
+
+.bud {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+/* Input dalam kartu anggaran */
+.bud input {
+    margin-top: 6px;
+}

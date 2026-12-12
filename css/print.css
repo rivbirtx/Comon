@@ -1,0 +1,36 @@
+
+/* =================================
+   GAYA CETAK (PRINT STYLES)
+================================= */
+
+@media print {
+
+    /* Sembunyikan elemen yang tidak diperlukan saat dicetak */
+    .sidebar,
+    .top,
+    .btn,
+    .scrim,
+    .toast {
+        display: none !important;
+    }
+
+    /* Atur ulang margin area utama */
+    main {
+        margin: 0;
+    }
+
+    /* Sembunyikan tampilan yang memiliki atribut hidden */
+    .view[hidden] {
+        display: none;
+    }
+
+    /* Tampilkan halaman laporan */
+    #v-laporan {
+        display: block !important;
+    }
+
+    /* Sembunyikan halaman selain laporan */
+    .view:not(#v-laporan) {
+        display: none !important;
+    }
+}
