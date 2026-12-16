@@ -23,22 +23,57 @@ const Store = {
       ]
     };
   },
+  recovered: false,
   load() {
+    let raw = null;
     try {
-      const raw = localStorage.getItem(this.KEY);
-      if (raw) { this.state = JSON.parse(raw); return; }
-    } catch (e) { console.warn('Gagal membaca data, memakai data awal.', e); }
+      raw = localStorage.getItem(this.KEY);
+      if (raw) {
+        const data = JSON.parse(raw), total = data.transactions.length;
+        this.state = this.clean(data);
+        if (this.state.transactions.length < total) this.backup(raw);
+        return;
+      }
+    } catch (e) {
+      console.warn('Gagal membaca data.', e);
+      if (raw) this.backup(raw); // simpan salinan sebelum ditimpa data awal
+    }
     this.state = this.defaults();
     this.save();
+  },
+  backup(raw) {
+    try { localStorage.setItem(this.KEY + '_rusak_' + Date.now(), raw); this.recovered = true; }
+    catch (e) { console.warn('Gagal membuat cadangan.', e); }
+  },
+  // Rapikan data dari LocalStorage / file impor, buang transaksi yang tidak valid
+  clean(s) {
+    if (!s || !Array.isArray(s.transactions) || !s.settings) throw new Error('Format data tidak valid');
+    const num = v => Number.isFinite(+v) ? +v : 0;
+    const transactions = s.transactions
+      .filter(t => t && ['income', 'expense', 'saving'].includes(t.type) && +t.amount > 0 && Number.isFinite(+t.amount) && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
+      .map((t, i) => ({
+        ...t,
+        id: /^[\w-]+$/.test(t.id) ? String(t.id) : 'r' + Date.now() + '-' + i,
+        name: String(t.name || 'Tanpa nama'),
+        category: String(t.category || 'Lainnya'),
+        amount: +t.amount
+      }));
+    const c = s.settings;
+    const budgets = Object.fromEntries(Object.entries(s.budgets || {}).map(([k, v]) => [k, Math.max(0, num(v))]));
+    return {
+      settings: { name: String(c.name || 'Pengguna').slice(0, 30), theme: c.theme === 'dark' ? 'dark' : 'light', initialBalance: num(c.initialBalance), savingsTarget: Math.max(0, num(c.savingsTarget)) },
+      budgets, transactions
+    };
   },
   save() {
     try { localStorage.setItem(this.KEY, JSON.stringify(this.state)); }
     catch (e) { alert('Gagal menyimpan data ke LocalStorage.'); }
   },
   replace(s) {
-    if (!s || !Array.isArray(s.transactions) || !s.settings) throw new Error('Format data tidak valid');
-    s.budgets = s.budgets || {};
-    this.state = s; this.save();
+    const data = this.clean(s);
+    // Impor ditolak bila ada transaksi rusak, agar data lama tidak tertimpa sebagian
+    if (data.transactions.length !== s.transactions.length) throw new Error('Ada transaksi yang tidak valid');
+    this.state = data; this.save();
   },
   reset() { this.state = { settings: { name: 'Pengguna', theme: 'light', initialBalance: 0, savingsTarget: 0 }, budgets: {}, transactions: [] }; this.save(); }
 };

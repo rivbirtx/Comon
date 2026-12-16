@@ -9,6 +9,8 @@ const rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleStri
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 const $ = id => document.getElementById(id);
+// Tanggal lokal (bukan UTC), agar di WIB/WITA/WIT tidak mundur sehari saat pagi
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const Tx = {
   all: () => Store.state.transactions,
@@ -48,7 +50,7 @@ const Tx = {
     $('tType').value = t ? t.type : 'expense';
     this.fillCats(null, t ? t.category : '');
     $('tAmount').value = t ? t.amount : '';
-    $('tDate').value = t ? t.date : new Date().toISOString().slice(0, 10);
+    $('tDate').value = t ? t.date : today();
     $('tNote').value = t && !t.demo ? t.note || '' : t ? '' : '';
     App.modal('txModal', true);
     $('tName').focus();

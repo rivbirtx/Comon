@@ -27,7 +27,12 @@ const Dash = {
     Chart.defaults.font.family = 'Inter, sans-serif';
   },
   charts(p) {
-    if (typeof Chart === 'undefined') { $('cashChart').parentNode.innerHTML = '<p class="empty">Chart.js gagal dimuat (cek koneksi internet).</p>'; return; }
+    if (typeof Chart === 'undefined') {
+      // Canvas disembunyikan (bukan dihapus) agar render berikutnya tidak error
+      const c = $('cashChart');
+      if (!c.hidden) { c.hidden = true; c.insertAdjacentHTML('afterend', '<p class="empty">Chart.js gagal dimuat (cek koneksi internet).</p>'); }
+      return;
+    }
     this.chartTheme();
     const ms = this.months().slice(-6);
     const inc = ms.map(m => sum(Tx.all().filter(t => t.type === 'income' && t.date.startsWith(m))));
@@ -50,7 +55,7 @@ const Dash = {
       <div class="bar"><span style="width:${pct}%"></span></div><p class="muted">${tg ? `Tercapai ${(saving / tg * 100).toFixed(1)}%` : 'Belum ada target. Atur di menu Anggaran.'}${tg && saving >= tg ? ' - Target tercapai!' : ''}</p>`;
   },
   budgets(p) {
-    const per = p || new Date().toISOString().slice(0, 7);
+    const per = p || today().slice(0, 7);
     $('budNote').textContent = `Batas bulanan dibandingkan dengan pengeluaran bulan ${monthLabel(per)}.`;
     $('budGrid').innerHTML = CATS.expense.map(c => {
       const b = Store.state.budgets[c] || 0, sp = sum(Tx.all().filter(t => t.type === 'expense' && t.category === c && t.date.startsWith(per)));

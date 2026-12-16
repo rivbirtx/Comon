@@ -104,3 +104,9 @@
         font-size: 20px;
     }
 }
+
+/* Item grid boleh menyusut, sehingga tabel lebar digulir di dalam kartunya */
+.grid2 > *,
+.cards > * {
+    min-width: 0;
+}

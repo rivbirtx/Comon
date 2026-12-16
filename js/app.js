@@ -13,6 +13,7 @@ const App = {
   view: 'dashboard', period: '', onConfirm: null,
   init() {
     Store.load(); this.bind(); this.applyTheme(); this.render(); this.go('dashboard');
+    if (Store.recovered) this.toast('Sebagian data rusak. Salinan asli disimpan di LocalStorage.');
   },
   icons() {
     document.querySelectorAll('[data-ic]:not([data-done])').forEach(el => {
@@ -47,14 +48,16 @@ const App = {
     $('pname').textContent = s.name; $('avatar').textContent = (s.name[0] || 'P').toUpperCase();
     const demo = Tx.all().filter(t => t.demo).length;
     $('demoNote').textContent = demo ? `Terdapat ${demo} data demonstrasi. Hapus lewat Pengaturan.` : '';
+    const fCat = $('fCat').value;
     $('fCat').innerHTML = '<option value="">Semua kategori</option>' + [...new Set(Object.values(CATS).flat())].map(c => `<option>${c}</option>`).join('');
+    $('fCat').value = fCat; // pertahankan filter setelah edit/hapus
     this.periodOptions();
     Dash.render(this.period, this.view);
     if (this.view === 'transaksi') Tx.renderList();
     this.icons();
   },
   download(name, text, type) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   },
   bind() {
     $('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); this.go(a.dataset.view); } });
@@ -87,7 +90,9 @@ const App = {
     });
     $('csvBtn').onclick = () => {
       const rows = [['Nama', 'Jenis', 'Kategori', 'Tanggal', 'Nominal', 'Keterangan'], ...Tx.sorted(Tx.all()).map(t => [t.name, TYPE[t.type], t.category, t.date, t.amount, t.note || ''])];
-      this.download('comon-transaksi.csv', rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+      // Awali dengan ' agar Excel tidak menjalankan teks sebagai rumus; BOM agar UTF-8 terbaca
+      const cell = c => { let v = String(c); if (typeof c === 'string' && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+      this.download('comon-transaksi.csv', '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
     };
     $('printBtn').onclick = () => window.print();
     $('sSave').onclick = () => {
