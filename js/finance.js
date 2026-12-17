@@ -64,8 +64,17 @@
   function closeDays(state, today, now = new Date().toISOString()) {
     const s = structuredClone(state);
     pendingDates(s, today).forEach(date => {
-      const budget = budgetFor(s, date), spent = dailySpent(s, date), bal = balances(s, date);
+      const budget = budgetFor(s, date), spent = dailySpent(s, date);
       const day = { budget, spent, surplusIn: 0, covered: 0, uncovered: 0 };
+      const done = s.ledger.find(e => e.id === 'close:' + date);
+      if (done) { // entri penutupan sudah ada (mis. dari impor): pakai ulang, jangan menambah entri
+        day.surplusIn = done.kind === 'day_close' ? done.amount : 0;
+        day.covered = done.kind === 'cover' ? done.amount : 0;
+        day.uncovered = Math.max(0, spent - budget - day.covered);
+        s.closedDays[date] = day;
+        return;
+      }
+      const bal = balances(s, date);
       if (spent <= budget) day.surplusIn = Math.max(0, Math.min(budget - spent, bal.available));
       else {
         day.covered = Math.min(spent - budget, bal.surplus);
@@ -102,6 +111,65 @@
       });
     });
     return s;
+  }
+
+  // Tutup hari lampau, lalu sesuaikan hari tertutup yang belanjanya berubah. Mengembalikan state baru.
+  function syncDays(state, today, now = new Date().toISOString()) {
+    return reconcileDays(closeDays(state, today, now), today, now);
+  }
+
+  // Nominal bulanan yang berlaku pada suatu tanggal (0 bila belum aktif)
+  function monthlyFor(state, date) {
+    const h = state.dailyBudget.history.filter(x => x.from <= date).sort((a, b) => a.from.localeCompare(b.from)).pop();
+    return h ? h.monthly : 0;
+  }
+
+  const checkMonthly = m => { if (!Number.isSafeInteger(m) || m <= 0) throw new Error('Nominal bulanan harus bilangan bulat di atas nol'); };
+
+  // Aktifkan anggaran harian; berlaku sejak today
+  function activateBudget(state, monthly, today) {
+    checkMonthly(monthly);
+    if (!isValidDate(today)) throw new Error('Tanggal tidak valid');
+    if (state.dailyBudget.startDate) throw new Error('Anggaran harian sudah aktif');
+    const s = structuredClone(state);
+    s.dailyBudget.startDate = today;
+    s.dailyBudget.history = [{ from: today, monthly }];
+    return s;
+  }
+
+  // Ubah nominal: berlaku mulai today; hari yang sudah ditutup tidak berubah (menyimpan budget-nya sendiri)
+  function changeBudget(state, monthly, today) {
+    checkMonthly(monthly);
+    if (!isValidDate(today)) throw new Error('Tanggal tidak valid');
+    if (!state.dailyBudget.startDate) throw new Error('Anggaran harian belum aktif');
+    if (monthlyFor(state, today) === monthly) throw new Error('Nominal sama dengan yang sedang berlaku');
+    const s = structuredClone(state), h = s.dailyBudget.history, same = h.find(x => x.from === today);
+    if (same) same.monthly = monthly; else h.push({ from: today, monthly });
+    h.sort((a, b) => a.from.localeCompare(b.from));
+    return s;
+  }
+
+  // Status hari berjalan. level: ok | near (>=80% jatah) | over (melewati jatah)
+  function todayStatus(state, date) {
+    const db = state.dailyBudget;
+    if (!db.startDate || date < db.startDate) return { active: false, budget: 0, spent: 0, left: 0, pct: 0, level: 'ok' };
+    const budget = budgetFor(state, date), spent = dailySpent(state, date);
+    const level = spent > budget ? 'over' : budget > 0 && spent * 100 >= budget * 80 ? 'near' : 'ok';
+    return { active: true, budget, spent, left: budget - spent, pct: budget ? spent / budget * 100 : 0, level };
+  }
+
+  // Riwayat harian terbaru dulu: hari tertutup (closedDays) + hari berjalan (open: true)
+  function dayHistory(state, today) {
+    const rows = Object.keys(state.closedDays).map(date => ({ date, open: false, ...state.closedDays[date] }));
+    const st = todayStatus(state, today);
+    if (st.active && !state.closedDays[today]) rows.push({ date: today, open: true, budget: st.budget, spent: st.spent, surplusIn: 0, covered: 0, uncovered: 0 });
+    return rows.sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  // Total belanja berlebih yang tidak tertutup Dana Sisa, dan jumlah harinya
+  function uncoveredSummary(state) {
+    const days = Object.values(state.closedDays).filter(d => d.uncovered > 0);
+    return { amount: days.reduce((s, d) => s + d.uncovered, 0), days: days.length };
   }
 
   function planAllocation(state, today) {
@@ -142,7 +210,7 @@
     return s;
   }
 
-  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, planAllocation, applyAllocation, transfer };
+  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, planAllocation, applyAllocation, transfer };
   if (typeof module !== 'undefined') module.exports = Finance;
   else root.Finance = Finance;
 })(this);

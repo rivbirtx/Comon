@@ -1,0 +1,54 @@
+/* =========================================
+   HALAMAN DAILY BUDGET
+========================================= */
+
+.daily-alert {
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 14px;
+}
+
+.daily-alert.warn {
+    border-color: #F59E0B;
+    background: rgba(245, 158, 11, .12);
+}
+
+.daily-alert.bad {
+    border-color: var(--exp);
+    background: rgba(220, 38, 38, .12);
+}
+
+.daily-bar-card .bar {
+    margin: 4px 0 8px;
+}
+
+.daily-bar-card p {
+    margin: 0;
+}
+
+.pill.daily-open {
+    background: rgba(37, 99, 235, .14);
+    color: var(--primary);
+}
+
+.pill.daily-ok {
+    background: rgba(22, 163, 74, .14);
+    color: var(--inc);
+}
+
+.pill.daily-warn {
+    background: rgba(245, 158, 11, .18);
+    color: #B45309;
+}
+
+.pill.daily-bad {
+    background: rgba(220, 38, 38, .14);
+    color: var(--exp);
+}
+
+[data-theme=dark] .pill.daily-warn {
+    color: #FBBF24;
+}

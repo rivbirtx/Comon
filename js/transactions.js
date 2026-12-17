@@ -70,14 +70,14 @@ const Tx = {
     const id = $('tId').value;
     if (id) { const t = this.all().find(x => x.id === id); Object.assign(t, data); delete t.demo; if (data.type !== 'saving') delete t.goalId; }
     else this.all().push({ id: 't' + Date.now() + Math.random().toString(36).slice(2, 6), ...data });
-    Store.save(); App.modal('txModal', false); App.render();
+    Daily.sync(); Store.save(); App.modal('txModal', false); App.render();
     App.toast(id ? 'Transaksi diperbarui' : 'Transaksi ditambahkan');
   },
   remove(id) {
     const t = this.all().find(x => x.id === id);
     App.confirm(`Hapus transaksi "${t.name}"?`, () => {
       Store.state.transactions = this.all().filter(x => x.id !== id);
-      Store.save(); App.render(); App.toast('Transaksi dihapus');
+      Daily.sync(); Store.save(); App.render(); App.toast('Transaksi dihapus');
     });
   }
 };

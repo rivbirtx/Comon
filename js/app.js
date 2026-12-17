@@ -5,14 +5,14 @@ const ICONS = {
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z',
   wallet: 'M3 7h18v12H3zM3 7l3-3h12v3M16 13h2', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M19 12l-7 7-7-7',
   coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 10h5a1.5 1.5 0 0 1 0 3h-4a1.5 1.5 0 0 0 0 3h5', plus: 'M12 5v14M5 12h14',
-  edit: 'M4 20h4L19 9l-4-4L4 16z', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
+  calendar: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4', edit: 'M4 20h4L19 9l-4-4L4 16z', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
-const TITLES = { dashboard: 'Ringkasan Keuangan Anda', transaksi: 'Semua Transaksi', anggaran: 'Anggaran & Tabungan', laporan: 'Laporan Keuangan', pengaturan: 'Pengaturan' };
+const TITLES = { dashboard: 'Ringkasan Keuangan Anda', transaksi: 'Semua Transaksi', anggaran: 'Anggaran & Tabungan', daily: 'Daily Budget', laporan: 'Laporan Keuangan', pengaturan: 'Pengaturan' };
 
 const App = {
   view: 'dashboard', period: '', onConfirm: null,
   init() {
-    Store.load(); this.bind(); this.applyTheme(); this.render(); this.go('dashboard');
+    Store.load(); Daily.sync(); this.bind(); this.applyTheme(); this.render(); this.go('dashboard');
     if (Store.recovered) this.toast('Sebagian data rusak. Salinan asli disimpan di LocalStorage.');
   },
   icons() {
@@ -32,6 +32,7 @@ const App = {
     $('title').textContent = TITLES[v];
     $('sidebar').classList.remove('open'); $('scrim').classList.remove('show');
     if (v === 'transaksi') Tx.renderList();
+    if (v === 'daily') Daily.render();
     if (v === 'anggaran') $('targetInp').value = Store.state.settings.savingsTarget || '';
     if (v === 'pengaturan') { const s = Store.state.settings; $('sName').value = s.name; $('sInit').value = s.initialBalance; $('sTheme').value = s.theme; }
     this.icons();
@@ -54,6 +55,7 @@ const App = {
     this.periodOptions();
     Dash.render(this.period, this.view);
     this.notice();
+    Daily.render();
     if (this.view === 'transaksi') Tx.renderList();
     this.icons();
   },
@@ -63,6 +65,8 @@ const App = {
     $('notice').hidden = !show;
     if (show) $('noticeText').textContent = `Pembaruan data: tabungan lama senilai ${rp(m.savingsMoved)} kini dicatat terpisah sebagai saldo tujuan tabungan, sehingga Saldo Tersedia berkurang sebesar itu. Total Saldo tidak berubah. Data lama tetap tersimpan sebagai cadangan (comon_v1).`;
   },
+  // Hapus transaksi demonstrasi (dipakai tombol di Pengaturan dan aktivasi Daily Budget)
+  clearDemo() { Store.state.transactions = Tx.all().filter(t => !t.demo); Store.save(); },
   download(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   },
@@ -73,6 +77,7 @@ const App = {
     $('scrim').onclick = () => { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); };
     $('period').onchange = e => { this.period = e.target.value; this.render(); };
     $('noticeOk').onclick = () => { Store.state.meta.seen = true; Store.save(); this.notice(); };
+    Daily.bind();
     $('addBtn').onclick = () => Tx.open();
     $('tType').onchange = () => Tx.fillCats();
     $('txForm').onsubmit = e => Tx.submit(e);
@@ -117,11 +122,11 @@ const App = {
     $('impFile').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { Store.replace(JSON.parse(r.result)); this.applyTheme(); this.render(); this.toast('Data berhasil diimpor'); } catch (err) { this.toast('File tidak valid'); } };
+      r.onload = () => { try { Store.replace(JSON.parse(r.result)); Daily.sync(); this.applyTheme(); this.render(); this.toast('Data berhasil diimpor'); } catch (err) { this.toast('File tidak valid'); } };
       r.readAsText(f); e.target.value = '';
     };
     $('delDemo').onclick = () => this.confirm('Hapus semua data demonstrasi?', () => {
-      Store.state.transactions = Tx.all().filter(t => !t.demo); Store.save(); this.render(); this.toast('Data demonstrasi dihapus');
+      this.clearDemo(); Daily.sync(); this.render(); this.toast('Data demonstrasi dihapus');
     });
     $('resetAll').onclick = () => this.confirm('Hapus SEMUA data (transaksi, anggaran, target)? Tindakan ini tidak dapat dibatalkan.', () => {
       Store.reset(); this.period = ''; this.applyTheme(); this.render(); this.go('pengaturan'); this.toast('Semua data dihapus');

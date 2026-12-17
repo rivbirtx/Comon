@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/tables.css">
 <link rel="stylesheet" href="css/modal.css">
 <link rel="stylesheet" href="css/insights.css">
+<link rel="stylesheet" href="css/daily.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/print.css">
 </head>
@@ -27,6 +28,7 @@
       <a href="#" data-view="dashboard" class="active"><i data-ic="home"></i>Dashboard</a>
       <a href="#" data-view="transaksi"><i data-ic="list"></i>Transaksi</a>
       <a href="#" data-view="anggaran"><i data-ic="pie"></i>Anggaran</a>
+      <a href="#" data-view="daily"><i data-ic="calendar"></i>Daily Budget</a>
       <a href="#" data-view="laporan"><i data-ic="chart"></i>Laporan</a>
       <a href="#" data-view="pengaturan"><i data-ic="gear"></i>Pengaturan</a>
     </nav>
@@ -83,6 +85,19 @@
         <div class="inline-form"><label>Target (Rp)<input type="number" id="targetInp" min="0" step="1"></label><button class="btn primary" id="targetSave">Simpan Target</button></div>
         <div id="saveBox2"></div></div>
       <div class="card"><h3>Anggaran Pengeluaran per Kategori</h3><p class="muted" id="budNote"></p><div id="budGrid" class="bud-grid"></div></div>
+    </section>
+
+    <section id="v-daily" class="view" hidden>
+      <div class="card"><h3 id="dbFormTitle">Aktifkan Anggaran Harian</h3>
+        <div class="inline-form"><label>Anggaran bulanan (Rp)<input type="number" id="dbMonthly" min="1" step="1"></label><button class="btn primary" id="dbSave">Aktifkan</button></div>
+        <p class="muted" id="dbHint"></p></div>
+      <div id="dbBody" hidden>
+        <div id="dbAlerts"></div>
+        <div class="cards" id="dbCards"></div>
+        <div class="card daily-bar-card"><div class="bar" id="dbBar"><span></span></div><p class="muted" id="dbBarNote"></p></div>
+        <div class="card"><h3>Riwayat Harian</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th class="r">Jatah</th><th class="r">Pengeluaran</th><th class="r">Sisa ke Dana Sisa</th><th class="r">Ditutup Dana Sisa</th><th class="r">Belum tertutup</th><th>Status</th></tr></thead><tbody id="dbHist"></tbody></table></div></div>
+      </div>
     </section>
 
     <section id="v-laporan" class="view" hidden>
@@ -142,6 +157,7 @@
 <script src="js/storage.js"></script>
 <script src="js/transactions.js"></script>
 <script src="js/dashboard.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/app.js"></script>
 </body>
