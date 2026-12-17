@@ -53,8 +53,15 @@ const App = {
     $('fCat').value = fCat; // pertahankan filter setelah edit/hapus
     this.periodOptions();
     Dash.render(this.period, this.view);
+    this.notice();
     if (this.view === 'transaksi') Tx.renderList();
     this.icons();
+  },
+  // Pemberitahuan sekali tampil setelah migrasi data lama (tabungan dipisah dari saldo tersedia)
+  notice() {
+    const m = Store.state.meta, show = !!(m && m.savingsMoved > 0 && !m.seen);
+    $('notice').hidden = !show;
+    if (show) $('noticeText').textContent = `Pembaruan data: tabungan lama senilai ${rp(m.savingsMoved)} kini dicatat terpisah sebagai saldo tujuan tabungan, sehingga Saldo Tersedia berkurang sebesar itu. Total Saldo tidak berubah. Data lama tetap tersimpan sebagai cadangan (comon_v1).`;
   },
   download(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -65,6 +72,7 @@ const App = {
     $('burger').onclick = () => { $('sidebar').classList.add('open'); $('scrim').classList.add('show'); };
     $('scrim').onclick = () => { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); };
     $('period').onchange = e => { this.period = e.target.value; this.render(); };
+    $('noticeOk').onclick = () => { Store.state.meta.seen = true; Store.save(); this.notice(); };
     $('addBtn').onclick = () => Tx.open();
     $('tType').onchange = () => Tx.fillCats();
     $('txForm').onsubmit = e => Tx.submit(e);
@@ -80,13 +88,16 @@ const App = {
     ['fQ', 'fCat', 'fType', 'fFrom', 'fTo'].forEach(id => $(id).addEventListener('input', () => Tx.renderList()));
     $('fReset').onclick = () => { ['fQ', 'fCat', 'fType', 'fFrom', 'fTo'].forEach(id => $(id).value = ''); Tx.renderList(); };
     $('targetSave').onclick = () => {
-      const v = parseFloat($('targetInp').value);
+      const v = Math.round(parseFloat($('targetInp').value));
       if (!(v >= 0)) return this.toast('Masukkan target yang valid');
-      Store.state.settings.savingsTarget = v; Store.save(); this.render(); this.toast('Target tabungan disimpan');
+      Store.state.settings.savingsTarget = v;
+      const g = Store.state.goals.find(x => x.id === Store.goalIdFor('Tabungan')) || (v > 0 && Store.state.goals.find(x => x.id === Store.goalFor('Tabungan')));
+      if (g) g.target = v; // jaga tujuan "Tabungan" tetap sama dengan target tabungan
+      Store.save(); this.render(); this.toast('Target tabungan disimpan');
     };
     $('budGrid').addEventListener('change', e => {
       const c = e.target.dataset.bud; if (!c) return;
-      Store.state.budgets[c] = Math.max(0, parseFloat(e.target.value) || 0); Store.save(); Dash.budgets(this.period); this.toast('Anggaran disimpan');
+      Store.state.budgets[c] = Math.max(0, Math.round(parseFloat(e.target.value)) || 0); Store.save(); Dash.budgets(this.period); this.toast('Anggaran disimpan');
     });
     $('csvBtn').onclick = () => {
       const rows = [['Nama', 'Jenis', 'Kategori', 'Tanggal', 'Nominal', 'Keterangan'], ...Tx.sorted(Tx.all()).map(t => [t.name, TYPE[t.type], t.category, t.date, t.amount, t.note || ''])];
@@ -98,7 +109,7 @@ const App = {
     $('sSave').onclick = () => {
       const s = Store.state.settings, name = $('sName').value.trim();
       if (!name) return this.toast('Nama tidak boleh kosong');
-      s.name = name; s.initialBalance = parseFloat($('sInit').value) || 0; s.theme = $('sTheme').value;
+      s.name = name; s.initialBalance = Math.round(parseFloat($('sInit').value)) || 0; s.theme = $('sTheme').value;
       Store.save(); this.applyTheme(); this.render(); this.toast('Pengaturan disimpan');
     };
     $('expJson').onclick = () => this.download('comon-backup.json', JSON.stringify(Store.state, null, 2), 'application/json');

@@ -57,17 +57,18 @@ const Tx = {
   },
   submit(e) {
     e.preventDefault();
-    const name = $('tName').value.trim(), cat = $('tCat').value, amt = parseFloat($('tAmount').value), date = $('tDate').value;
+    const name = $('tName').value.trim(), cat = $('tCat').value, amt = Math.round(parseFloat($('tAmount').value)), date = $('tDate').value;
     let ok = true;
     const chk = (cond, el, msg) => { $(el).textContent = cond ? '' : msg; if (!cond) ok = false; };
     chk(name, 'eName', 'Nama transaksi wajib diisi');
     chk(cat, 'eCat', 'Kategori wajib dipilih');
     chk(amt > 0, 'eAmount', 'Nominal harus lebih dari nol');
-    chk(date, 'eDate', 'Tanggal wajib diisi');
+    chk(Finance.isValidDate(date), 'eDate', 'Tanggal tidak valid');
     if (!ok) return;
     const data = { name, type: $('tType').value, category: cat, amount: amt, date, note: $('tNote').value.trim() };
+    if (data.type === 'saving') data.goalId = Store.goalFor(cat); // tabungan selalu terhubung ke tujuan
     const id = $('tId').value;
-    if (id) { const t = this.all().find(x => x.id === id); Object.assign(t, data); delete t.demo; }
+    if (id) { const t = this.all().find(x => x.id === id); Object.assign(t, data); delete t.demo; if (data.type !== 'saving') delete t.goalId; }
     else this.all().push({ id: 't' + Date.now() + Math.random().toString(36).slice(2, 6), ...data });
     Store.save(); App.modal('txModal', false); App.render();
     App.toast(id ? 'Transaksi diperbarui' : 'Transaksi ditambahkan');

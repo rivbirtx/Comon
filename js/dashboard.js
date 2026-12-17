@@ -10,15 +10,15 @@ const Dash = {
   summary(p) {
     const inc = sum(this.inPeriod(p).filter(t => t.type === 'income'));
     const exp = sum(this.inPeriod(p).filter(t => t.type === 'expense'));
-    const u = this.upto(p);
-    const balance = Store.state.settings.initialBalance + sum(u.filter(t => t.type === 'income')) - sum(u.filter(t => t.type === 'expense'));
-    const saving = sum(u.filter(t => t.type === 'saving'));
-    return { inc, exp, balance, saving };
+    // Total Saldo = tersedia + Dana Sisa + saldo semua tujuan (tabungan tidak hilang dari total)
+    const bal = Finance.balances(Store.state, p ? p + '-31' : '9999-12-31');
+    const saving = Object.values(bal.goals).reduce((a, b) => a + b, 0);
+    return { inc, exp, balance: bal.total, available: bal.available, saving };
   },
   months() { return [...new Set(Tx.all().map(t => t.date.slice(0, 7)))].sort(); },
   cards(s) {
-    const c = [['Total Saldo', s.balance, 'wallet', 'blue'], ['Total Pemasukan', s.inc, 'down', 'green'], ['Total Pengeluaran', s.exp, 'up', 'red'], ['Total Tabungan', s.saving, 'coin', 'amber']];
-    $('cards').innerHTML = c.map(([n, v, i, k]) => `<div class="card stat ${k}"><div class="ico"><i data-ic="${i}"></i></div><div><p>${n}</p><h2>${rp(v)}</h2></div></div>`).join('');
+    const c = [['Total Saldo', s.balance, 'wallet', 'blue', `Tersedia ${rp(s.available)}`], ['Total Pemasukan', s.inc, 'down', 'green'], ['Total Pengeluaran', s.exp, 'up', 'red'], ['Total Tabungan', s.saving, 'coin', 'amber']];
+    $('cards').innerHTML = c.map(([n, v, i, k, sub]) => `<div class="card stat ${k}"><div class="ico"><i data-ic="${i}"></i></div><div><p>${n}</p><h2>${rp(v)}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>`).join('');
   },
   chartTheme() {
     const dark = document.documentElement.dataset.theme === 'dark';

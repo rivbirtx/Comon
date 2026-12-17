@@ -44,6 +44,11 @@
       </div>
     </header>
 
+    <div class="notice" id="notice" hidden role="status">
+      <p id="noticeText"></p>
+      <button class="btn primary" id="noticeOk">Mengerti</button>
+    </div>
+
     <section id="v-dashboard" class="view">
       <div class="cards" id="cards"></div>
       <div class="card"><h3>Wawasan Keuangan</h3><div class="insights" id="insights"></div></div>
@@ -75,7 +80,7 @@
 
     <section id="v-anggaran" class="view" hidden>
       <div class="card"><h3>Target Tabungan</h3>
-        <div class="inline-form"><label>Target (Rp)<input type="number" id="targetInp" min="0" step="1000"></label><button class="btn primary" id="targetSave">Simpan Target</button></div>
+        <div class="inline-form"><label>Target (Rp)<input type="number" id="targetInp" min="0" step="1"></label><button class="btn primary" id="targetSave">Simpan Target</button></div>
         <div id="saveBox2"></div></div>
       <div class="card"><h3>Anggaran Pengeluaran per Kategori</h3><p class="muted" id="budNote"></p><div id="budGrid" class="bud-grid"></div></div>
     </section>
@@ -90,7 +95,7 @@
         <div class="form-grid">
           <label>Nama pengguna<input type="text" id="sName" maxlength="30"></label>
           <label>Mata uang<select disabled><option>Rupiah (IDR)</option></select></label>
-          <label>Saldo awal (Rp)<input type="number" id="sInit" step="1000"></label>
+          <label>Saldo awal (Rp)<input type="number" id="sInit" step="1"></label>
           <label>Tema tampilan<select id="sTheme"><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
         </div>
         <button class="btn primary" id="sSave">Simpan Pengaturan</button>
@@ -118,7 +123,7 @@
       <label>Kategori<select id="tCat"></select><small class="err" id="eCat"></small></label>
     </div>
     <div class="two">
-      <label>Nominal (Rp)<input type="number" id="tAmount" min="0" step="any"><small class="err" id="eAmount"></small></label>
+      <label>Nominal (Rp)<input type="number" id="tAmount" min="1" step="1"><small class="err" id="eAmount"></small></label>
       <label>Tanggal<input type="date" id="tDate"><small class="err" id="eDate"></small></label>
     </div>
     <label>Keterangan<textarea id="tNote" rows="2" maxlength="200"></textarea></label>
@@ -133,6 +138,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/finance.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/transactions.js"></script>
 <script src="js/dashboard.js"></script>
