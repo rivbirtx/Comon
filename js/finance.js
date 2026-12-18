@@ -205,6 +205,20 @@
     return rows.sort((a, b) => b.date.localeCompare(a.date));
   }
 
+  // Mutasi Dana Sisa menurut urutan ledger, dengan saldo Dana Sisa setelah tiap mutasi.
+  // delta > 0: masuk ke Dana Sisa; delta < 0: keluar dari Dana Sisa.
+  function surplusHistory(state) {
+    let balance = 0;
+    const rows = [];
+    state.ledger.forEach(e => {
+      const delta = (e.to === 'surplus' ? e.amount : 0) - (e.from === 'surplus' ? e.amount : 0);
+      if (!delta) return;
+      balance += delta;
+      rows.push({ id: e.id, date: e.date, kind: e.kind, ref: e.ref, from: e.from, to: e.to, delta, balance });
+    });
+    return rows;
+  }
+
   // Belanja berlebih yang tidak tertutup (Dana Sisa dan tabungan habis) + jumlah hari, dan total yang diambil dari tabungan
   function uncoveredSummary(state) {
     const days = Object.values(state.closedDays).filter(d => d.uncovered > 0);
@@ -252,7 +266,7 @@
     return s;
   }
 
-  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, planAllocation, applyAllocation, transfer };
+  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, surplusHistory, planAllocation, applyAllocation, transfer };
   if (typeof module !== 'undefined') module.exports = Finance;
   else root.Finance = Finance;
 })(this);

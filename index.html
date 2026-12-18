@@ -29,6 +29,7 @@
       <a href="#" data-view="transaksi"><i data-ic="list"></i>Transaksi</a>
       <a href="#" data-view="anggaran"><i data-ic="pie"></i>Anggaran</a>
       <a href="#" data-view="daily"><i data-ic="calendar"></i>Daily Budget</a>
+      <a href="#" data-view="surplus"><i data-ic="layers"></i>Dana Sisa</a>
       <a href="#" data-view="laporan"><i data-ic="chart"></i>Laporan</a>
       <a href="#" data-view="pengaturan"><i data-ic="gear"></i>Pengaturan</a>
     </nav>
@@ -100,6 +101,19 @@
       </div>
     </section>
 
+    <section id="v-surplus" class="view" hidden>
+      <div class="cards" id="sfCards"></div>
+      <div class="card"><h3>Pindahkan Dana</h3>
+        <div class="inline-form">
+          <label>Arah<select id="sfDir"><option value="in">Saldo Tersedia ke Dana Sisa</option><option value="out">Dana Sisa ke Saldo Tersedia</option></select></label>
+          <label>Nominal (Rp)<input type="number" id="sfAmount" min="1" step="1"></label>
+          <button class="btn primary" id="sfSave">Pindahkan</button>
+        </div>
+        <p class="muted" id="sfHint"></p></div>
+      <div class="card"><h3>Riwayat Dana Sisa</h3>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Dari / Ke</th><th class="r">Nominal</th><th class="r">Saldo Dana Sisa</th></tr></thead><tbody id="sfHist"></tbody></table></div></div>
+    </section>
+
     <section id="v-laporan" class="view" hidden>
       <div class="card"><div class="row-h"><h3>Laporan Keuangan Bulanan</h3><div><button class="btn" id="csvBtn">Ekspor CSV</button> <button class="btn" id="printBtn">Cetak</button></div></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Arus Bersih</th><th class="r">Tabungan</th></tr></thead><tbody id="repBody"></tbody><tfoot id="repFoot"></tfoot></table></div></div>
@@ -158,6 +172,7 @@
 <script src="js/transactions.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/daily.js"></script>
+<script src="js/surplus.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/app.js"></script>
 </body>
