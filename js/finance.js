@@ -60,54 +60,93 @@
     state.ledger.push({ createdAt: now, ...fields });
   }
 
+  // Urutan pengambilan dari tujuan tabungan: prioritas paling rendah (angka terbesar) lebih dulu
+  function drawFromGoals(state, goalBal, need) {
+    const meta = id => state.goals.find(g => g.id === id) || { priority: 0, createdAt: '' };
+    const order = Object.keys(goalBal).filter(id => goalBal[id] > 0)
+      .sort((a, b) => meta(b).priority - meta(a).priority || meta(b).createdAt.localeCompare(meta(a).createdAt) || a.localeCompare(b));
+    const items = []; let rest = need;
+    order.forEach(id => { const amount = Math.min(rest, goalBal[id]); if (amount > 0) { items.push({ goalId: id, amount }); rest -= amount; } });
+    return { items, total: need - rest };
+  }
+
   // Tutup semua hari lampau, berurutan. Aman dipanggil berkali-kali.
+  // Belanja melewati jatah ditutup dari Dana Sisa, lalu dari saldo tujuan tabungan; sisanya dicatat uncovered.
   function closeDays(state, today, now = new Date().toISOString()) {
     const s = structuredClone(state);
     pendingDates(s, today).forEach(date => {
-      const budget = budgetFor(s, date), spent = dailySpent(s, date);
-      const day = { budget, spent, surplusIn: 0, covered: 0, uncovered: 0 };
-      const done = s.ledger.find(e => e.id === 'close:' + date);
-      if (done) { // entri penutupan sudah ada (mis. dari impor): pakai ulang, jangan menambah entri
-        day.surplusIn = done.kind === 'day_close' ? done.amount : 0;
-        day.covered = done.kind === 'cover' ? done.amount : 0;
-        day.uncovered = Math.max(0, spent - budget - day.covered);
+      const budget = budgetFor(s, date), spent = dailySpent(s, date), prefix = 'close:' + date;
+      const day = { budget, spent, surplusIn: 0, covered: 0, coveredGoals: 0, uncovered: 0 };
+      const done = s.ledger.filter(e => e.id === prefix || e.id.startsWith(prefix + ':'));
+      if (done.length) { // penutupan sudah ada di ledger (mis. dari impor): pakai ulang, jangan menambah entri
+        const sumOf = k => done.filter(e => e.kind === k).reduce((a, e) => a + e.amount, 0);
+        day.surplusIn = sumOf('day_close'); day.covered = sumOf('cover'); day.coveredGoals = sumOf('cover_goal');
+        day.uncovered = Math.max(0, spent - budget - day.covered - day.coveredGoals);
         s.closedDays[date] = day;
         return;
       }
       const bal = balances(s, date);
-      if (spent <= budget) day.surplusIn = Math.max(0, Math.min(budget - spent, bal.available));
-      else {
-        day.covered = Math.min(spent - budget, bal.surplus);
-        day.uncovered = spent - budget - day.covered; // tindak lanjut: keputusan 4
+      if (spent <= budget) {
+        day.surplusIn = Math.max(0, Math.min(budget - spent, bal.available));
+        if (day.surplusIn) entry(s, { id: prefix, date, amount: day.surplusIn, kind: 'day_close', ref: date, from: 'available', to: 'surplus' }, now);
+      } else {
+        const need = spent - budget;
+        day.covered = Math.min(need, bal.surplus);
+        if (day.covered) entry(s, { id: prefix, date, amount: day.covered, kind: 'cover', ref: date, from: 'surplus', to: 'available' }, now);
+        const draw = drawFromGoals(s, bal.goals, need - day.covered);
+        draw.items.forEach(it => entry(s, {
+          id: `${prefix}:${it.goalId}`, date, amount: it.amount, kind: 'cover_goal', ref: date, from: 'goal:' + it.goalId, to: 'available'
+        }, now));
+        day.coveredGoals = draw.total;
+        day.uncovered = need - day.covered - draw.total;
       }
-      const amount = day.surplusIn || day.covered;
-      if (amount) entry(s, {
-        id: 'close:' + date, date, amount, kind: day.surplusIn ? 'day_close' : 'cover', ref: date,
-        from: day.surplusIn ? 'available' : 'surplus', to: day.surplusIn ? 'surplus' : 'available'
-      }, now);
       s.closedDays[date] = day;
     });
     return s;
   }
 
-  // Bila belanja pada hari tertutup berubah, tambahkan entri koreksi (ledger lama tidak diubah)
+  const DAY_KINDS = ['day_close', 'cover', 'cover_goal', 'correction'];
+
+  // Bila belanja pada hari tertutup berubah, hitung ulang hasil penutupan hari itu dan tambahkan
+  // entri koreksi untuk selisihnya (ledger lama tidak diubah).
   function reconcileDays(state, today, now = new Date().toISOString()) {
     const s = structuredClone(state);
     Object.keys(s.closedDays).sort().forEach(date => {
       const day = s.closedDays[date], spent = dailySpent(s, date);
       if (spent === day.spent) return;
-      const moved = day.surplusIn - day.covered; // neto available ke surplus yang sudah terjadi
+      // Efek hari ini pada tiap wadah (surplus, goal:<id>) menurut ledger
+      const cur = {};
+      s.ledger.filter(e => e.ref === date && DAY_KINDS.includes(e.kind)).forEach(e => {
+        [[e.from, -e.amount], [e.to, e.amount]].forEach(([k, v]) => { if (k !== 'available') cur[k] = (cur[k] || 0) + v; });
+      });
       const bal = balances(s, today);
-      let delta = (day.budget - spent) - moved;
-      delta = delta > 0 ? Math.min(delta, Math.max(0, bal.available)) : Math.max(delta, -bal.surplus);
-      const net = moved + delta;
-      if (delta) entry(s, {
-        id: `corr:${date}:${s.ledger.length}`, date: today, amount: Math.abs(delta), kind: 'correction', ref: date,
-        from: delta > 0 ? 'available' : 'surplus', to: delta > 0 ? 'surplus' : 'available'
-      }, now);
+      const have = k => k === 'surplus' ? bal.surplus : bal.goals[k.slice(5)] || 0;
+      const base = k => have(k) - (cur[k] || 0); // saldo wadah tanpa efek hari ini
+      const baseAvail = bal.available + Object.values(cur).reduce((a, b) => a + b, 0);
+      const want = {};
+      if (spent <= day.budget) want.surplus = Math.max(0, Math.min(day.budget - spent, baseAvail));
+      else {
+        const need = spent - day.budget, fromS = Math.min(need, Math.max(0, base('surplus')));
+        want.surplus = -fromS;
+        const gb = {}; Object.keys(bal.goals).forEach(id => { gb[id] = Math.max(0, base('goal:' + id)); });
+        drawFromGoals(s, gb, need - fromS).items.forEach(it => { want['goal:' + it.goalId] = -it.amount; });
+      }
+      const keys = [...new Set([...Object.keys(cur), ...Object.keys(want)])];
+      const diffs = keys.map(k => [k, (want[k] || 0) - (cur[k] || 0)]).filter(([, d]) => d).sort((a, b) => a[1] - b[1]);
+      let avail = bal.available; const net = { ...cur };
+      diffs.forEach(([k, d]) => { // selisih negatif (mengembalikan ke available) dikerjakan dulu
+        const amount = d > 0 ? Math.min(d, Math.max(0, avail)) : Math.min(-d, Math.max(0, have(k)));
+        if (!amount) return;
+        entry(s, {
+          id: `corr:${date}:${s.ledger.length}`, date: today, amount, kind: 'correction', ref: date,
+          from: d > 0 ? 'available' : k, to: d > 0 ? k : 'available'
+        }, now);
+        avail += d > 0 ? -amount : amount; net[k] = (net[k] || 0) + (d > 0 ? amount : -amount);
+      });
+      const ns = net.surplus || 0, ng = -Object.keys(net).filter(k => k.startsWith('goal:')).reduce((a, k) => a + net[k], 0);
       Object.assign(day, {
-        spent, surplusIn: Math.max(0, net), covered: Math.max(0, -net),
-        uncovered: Math.max(0, spent - day.budget - Math.max(0, -net))
+        spent, surplusIn: Math.max(0, ns), covered: Math.max(0, -ns), coveredGoals: Math.max(0, ng),
+        uncovered: Math.max(0, spent - day.budget - Math.max(0, -ns) - Math.max(0, ng))
       });
     });
     return s;
@@ -166,10 +205,13 @@
     return rows.sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  // Total belanja berlebih yang tidak tertutup Dana Sisa, dan jumlah harinya
+  // Belanja berlebih yang tidak tertutup (Dana Sisa dan tabungan habis) + jumlah hari, dan total yang diambil dari tabungan
   function uncoveredSummary(state) {
     const days = Object.values(state.closedDays).filter(d => d.uncovered > 0);
-    return { amount: days.reduce((s, d) => s + d.uncovered, 0), days: days.length };
+    return {
+      amount: days.reduce((s, d) => s + d.uncovered, 0), days: days.length,
+      fromGoals: Object.values(state.closedDays).reduce((s, d) => s + (d.coveredGoals || 0), 0)
+    };
   }
 
   function planAllocation(state, today) {

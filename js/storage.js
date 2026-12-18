@@ -154,6 +154,7 @@ const Store = {
       if (!Finance.isValidDate(date) || !d || typeof d !== 'object') return bad();
       const n = k => Math.max(0, toInt(d[k]));
       closedDays[date] = { budget: n('budget'), spent: n('spent'), surplusIn: n('surplusIn'), covered: n('covered'), uncovered: n('uncovered') };
+      if (d.coveredGoals !== undefined) closedDays[date].coveredGoals = n('coveredGoals'); // diambil dari tabungan; tidak ada pada data lama
     });
 
     const c = s.settings;

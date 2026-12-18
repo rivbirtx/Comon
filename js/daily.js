@@ -11,6 +11,7 @@ const Daily = {
   status(c) {
     if (c.open) return '<span class="pill daily-open">Berjalan</span>';
     if (c.uncovered > 0) return '<span class="pill daily-bad">Belum tertutup</span>';
+    if (c.coveredGoals > 0) return '<span class="pill daily-warn">Ditutup tabungan</span>';
     if (c.covered > 0) return '<span class="pill daily-warn">Ditutup Dana Sisa</span>';
     if (c.surplusIn > 0) return '<span class="pill daily-ok">Sisa ke Dana Sisa</span>';
     return '<span class="pill">Pas</span>';
@@ -30,7 +31,8 @@ const Daily = {
     const un = Finance.uncoveredSummary(s), alerts = [];
     if (st.level === 'over') alerts.push(['bad', `Pengeluaran hari ini melewati jatah sebesar ${rp(st.spent - st.budget)}.`]);
     else if (st.level === 'near') alerts.push(['warn', `Pengeluaran hari ini sudah ${Math.floor(st.pct)}% dari jatah harian.`]);
-    if (un.amount > 0) alerts.push(['bad', `Dana Sisa tidak cukup menutup kelebihan belanja sebesar ${rp(un.amount)} pada ${un.days} hari (lihat riwayat). Kekurangan ini hanya dicatat.`]);
+    if (un.fromGoals > 0) alerts.push(['warn', `Dana Sisa tidak cukup, sehingga saldo tabungan terpakai ${rp(un.fromGoals)} untuk menutup kelebihan belanja (lihat riwayat).`]);
+    if (un.amount > 0) alerts.push(['bad', `Dana Sisa dan saldo tabungan tidak cukup menutup kelebihan belanja sebesar ${rp(un.amount)} pada ${un.days} hari (lihat riwayat). Kekurangan ini hanya dicatat.`]);
     $('dbAlerts').innerHTML = alerts.map(([k, m]) => `<div class="daily-alert ${k}" role="alert">${m}</div>`).join('');
 
     const surplus = Finance.balances(s, t).surplus;
@@ -44,8 +46,8 @@ const Daily = {
 
     const rows = Finance.dayHistory(s, t);
     $('dbHist').innerHTML = rows.length ? rows.map(c => `<tr><td>${fmtDate(c.date)}</td><td class="r">${rp(c.budget)}</td><td class="r">${rp(c.spent)}</td>
-      <td class="r">${c.surplusIn ? rp(c.surplusIn) : '-'}</td><td class="r">${c.covered ? rp(c.covered) : '-'}</td><td class="r">${c.uncovered ? rp(c.uncovered) : '-'}</td><td>${this.status(c)}</td></tr>`).join('')
-      : '<tr><td colspan="7" class="empty">Belum ada riwayat.</td></tr>';
+      <td class="r">${c.surplusIn ? rp(c.surplusIn) : '-'}</td><td class="r">${c.covered ? rp(c.covered) : '-'}</td><td class="r">${c.coveredGoals ? rp(c.coveredGoals) : '-'}</td><td class="r">${c.uncovered ? rp(c.uncovered) : '-'}</td><td>${this.status(c)}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="empty">Belum ada riwayat.</td></tr>';
     App.icons();
   },
   submit() {

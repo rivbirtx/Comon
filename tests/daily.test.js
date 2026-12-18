@@ -110,12 +110,84 @@ test('D10 ubah atau hapus transaksi lama: syncDays menambah koreksi, ledger lama
   assert.equal(s.closedDays['2026-12-10'].surplusIn, 100000);
 });
 
-test('D11 uncovered: Dana Sisa tidak cukup hanya dicatat; uncoveredSummary menjumlahkan', () => {
+test('D11 uncovered: tanpa Dana Sisa dan tanpa tabungan, hanya dicatat; uncoveredSummary menjumlahkan', () => {
   let s = F.activateBudget(base(), 3100000, '2026-12-10');
   s.transactions.push(exp('a', '2026-12-10', 250000));     // jatah 100000, Dana Sisa 0
   s = F.syncDays(s, '2026-12-11', NOW);
   assert.equal(s.closedDays['2026-12-10'].uncovered, 150000);
   assert.equal(s.ledger.length, 0);                        // tidak ada perilaku tambahan
-  assert.deepEqual(F.uncoveredSummary(s), { amount: 150000, days: 1 });
-  assert.deepEqual(F.uncoveredSummary(base()), { amount: 0, days: 0 });
+  assert.deepEqual(F.uncoveredSummary(s), { amount: 150000, days: 1, fromGoals: 0 });
+  assert.deepEqual(F.uncoveredSummary(base()), { amount: 0, days: 0, fromGoals: 0 });
+});
+
+// Keadaan dengan dua tujuan tabungan: g_a prioritas 1 (penting), g_b prioritas 2
+const withGoals = (a, b) => {
+  const s = F.activateBudget(base(), 3100000, '2026-12-10'); // jatah 100000 per hari
+  s.goals = [{ id: 'g_a', name: 'A', category: 'A', priority: 1, target: 0, active: true, createdAt: '2026-01-01' },
+             { id: 'g_b', name: 'B', category: 'B', priority: 2, target: 0, active: true, createdAt: '2026-01-02' }];
+  s.transactions.push({ id: 's1', type: 'saving', category: 'A', goalId: 'g_a', amount: a, date: '2026-12-01', name: 's1' },
+                      { id: 's2', type: 'saving', category: 'B', goalId: 'g_b', amount: b, date: '2026-12-01', name: 's2' });
+  return s;
+};
+
+test('D12 Dana Sisa tidak cukup: kekurangan diambil dari tabungan, saldo tujuan langsung berkurang', () => {
+  let s = withGoals(100000, 100000);
+  s.transactions.push(exp('a', '2026-12-10', 250000));      // kelebihan 150000, Dana Sisa 0
+  s = F.syncDays(s, '2026-12-11', NOW);
+  const d = s.closedDays['2026-12-10'];
+  assert.deepEqual([d.covered, d.coveredGoals, d.uncovered], [0, 150000, 0]);
+  const b = F.balances(s, '2026-12-11');
+  assert.deepEqual([b.goals.g_b, b.goals.g_a], [0, 50000]); // prioritas terendah (g_b) habis dulu
+  assert.equal(b.available, 1000000 - 200000 - 250000 + 150000);
+  assert.equal(b.total, 1000000 - 250000);
+  assert.deepEqual(F.uncoveredSummary(s), { amount: 0, days: 0, fromGoals: 150000 });
+});
+
+test('D13 Dana Sisa dipakai lebih dulu, tabungan hanya menutup sisanya', () => {
+  let s = withGoals(100000, 100000);
+  s.ledger.push({ id: 'seed', date: '2026-12-09', amount: 60000, kind: 'manual', from: 'available', to: 'surplus', createdAt: NOW });
+  s.transactions.push(exp('a', '2026-12-10', 250000));
+  s = F.syncDays(s, '2026-12-11', NOW);
+  const d = s.closedDays['2026-12-10'];
+  assert.deepEqual([d.covered, d.coveredGoals, d.uncovered], [60000, 90000, 0]);
+  assert.equal(F.balances(s, '2026-12-11').surplus, 0);
+});
+
+test('D14 tabungan juga tidak cukup: sisanya uncovered dan hanya dicatat', () => {
+  let s = withGoals(60000, 40000);
+  s.transactions.push(exp('a', '2026-12-10', 250000));
+  s = F.syncDays(s, '2026-12-11', NOW);
+  const d = s.closedDays['2026-12-10'];
+  assert.deepEqual([d.coveredGoals, d.uncovered], [100000, 50000]);
+  const b = F.balances(s, '2026-12-11');
+  assert.deepEqual([b.goals.g_a, b.goals.g_b], [0, 0]);
+  assert.deepEqual(F.uncoveredSummary(s), { amount: 50000, days: 1, fromGoals: 100000 });
+});
+
+test('D15 belanja hari tertutup berkurang: tabungan dikembalikan lewat koreksi; sync idempoten', () => {
+  let s = withGoals(100000, 100000);
+  s.transactions.push(exp('a', '2026-12-10', 250000));
+  s = F.syncDays(s, '2026-12-11', NOW);
+  const first = structuredClone(s.ledger);
+  s.transactions.find(t => t.id === 'a').amount = 150000;   // kelebihan menjadi 50000
+  s = F.syncDays(s, '2026-12-11', NOW);
+  assert.deepEqual(s.ledger.slice(0, first.length), first);  // ledger lama utuh
+  const b = F.balances(s, '2026-12-11'), d = s.closedDays['2026-12-10'];
+  assert.deepEqual([b.goals.g_b, b.goals.g_a], [50000, 100000]);
+  assert.deepEqual([d.coveredGoals, d.uncovered], [50000, 0]);
+  assert.deepEqual(F.syncDays(s, '2026-12-11', NOW), s);
+  s.transactions = s.transactions.filter(t => t.id !== 'a'); // dihapus: semua kembali
+  s = F.syncDays(s, '2026-12-11', NOW);
+  const b2 = F.balances(s, '2026-12-11');
+  assert.deepEqual([b2.goals.g_b, b2.goals.g_a], [100000, 100000]);
+  assert.equal(s.closedDays['2026-12-10'].coveredGoals, 0);
+});
+
+test('D16 penutupan ganda dicegah juga untuk entri cover_goal yang sudah ada', () => {
+  const s = withGoals(100000, 100000);
+  s.transactions.push(exp('a', '2026-12-10', 250000));
+  s.ledger.push({ id: 'close:2026-12-10:g_b', date: '2026-12-10', amount: 100000, kind: 'cover_goal', ref: '2026-12-10', from: 'goal:g_b', to: 'available', createdAt: NOW });
+  const r = F.closeDays(s, '2026-12-11', NOW);
+  assert.equal(r.ledger.length, 1);
+  assert.deepEqual([r.closedDays['2026-12-10'].coveredGoals, r.closedDays['2026-12-10'].uncovered], [100000, 50000]);
 });
