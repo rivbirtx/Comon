@@ -5,9 +5,9 @@ const ICONS = {
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z',
   wallet: 'M3 7h18v12H3zM3 7l3-3h12v3M16 13h2', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M19 12l-7 7-7-7',
   coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 10h5a1.5 1.5 0 0 1 0 3h-4a1.5 1.5 0 0 0 0 3h5', plus: 'M12 5v14M5 12h14',
-  calendar: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', edit: 'M4 20h4L19 9l-4-4L4 16z', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
+  calendar: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', target: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z', edit: 'M4 20h4L19 9l-4-4L4 16z', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
-const TITLES = { dashboard: 'Ringkasan Keuangan Anda', transaksi: 'Semua Transaksi', anggaran: 'Anggaran & Tabungan', daily: 'Daily Budget', surplus: 'Dana Sisa', laporan: 'Laporan Keuangan', pengaturan: 'Pengaturan' };
+const TITLES = { dashboard: 'Ringkasan Keuangan Anda', transaksi: 'Semua Transaksi', anggaran: 'Anggaran & Tabungan', daily: 'Daily Budget', surplus: 'Dana Sisa', goals: 'Priority Goals', laporan: 'Laporan Keuangan', pengaturan: 'Pengaturan' };
 
 const App = {
   view: 'dashboard', period: '', onConfirm: null,
@@ -34,6 +34,7 @@ const App = {
     if (v === 'transaksi') Tx.renderList();
     if (v === 'daily') Daily.render();
     if (v === 'surplus') Surplus.render();
+    if (v === 'goals') Goals.render();
     if (v === 'anggaran') $('targetInp').value = Store.state.settings.savingsTarget || '';
     if (v === 'pengaturan') { const s = Store.state.settings; $('sName').value = s.name; $('sInit').value = s.initialBalance; $('sTheme').value = s.theme; }
     this.icons();
@@ -51,12 +52,12 @@ const App = {
     const demo = Tx.all().filter(t => t.demo).length;
     $('demoNote').textContent = demo ? `Terdapat ${demo} data demonstrasi. Hapus lewat Pengaturan.` : '';
     const fCat = $('fCat').value;
-    $('fCat').innerHTML = '<option value="">Semua kategori</option>' + [...new Set(Object.values(CATS).flat())].map(c => `<option>${c}</option>`).join('');
+    $('fCat').innerHTML = '<option value="">Semua kategori</option>' + [...new Set([...Object.values(CATS).flat(), ...Store.state.goals.map(g => g.category)])].map(c => `<option>${esc(c)}</option>`).join('');
     $('fCat').value = fCat; // pertahankan filter setelah edit/hapus
     this.periodOptions();
     Dash.render(this.period, this.view);
     this.notice();
-    Daily.render(); Surplus.render();
+    Daily.render(); Surplus.render(); Goals.render();
     if (this.view === 'transaksi') Tx.renderList();
     this.icons();
   },
@@ -78,7 +79,7 @@ const App = {
     $('scrim').onclick = () => { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); };
     $('period').onchange = e => { this.period = e.target.value; this.render(); };
     $('noticeOk').onclick = () => { Store.state.meta.seen = true; Store.save(); this.notice(); };
-    Daily.bind(); Surplus.bind();
+    Daily.bind(); Surplus.bind(); Goals.bind();
     $('addBtn').onclick = () => Tx.open();
     $('tType').onchange = () => Tx.fillCats();
     $('txForm').onsubmit = e => Tx.submit(e);

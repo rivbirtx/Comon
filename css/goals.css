@@ -1,0 +1,31 @@
+/* =========================================
+   HALAMAN PRIORITY GOALS
+========================================= */
+
+.goal-prog {
+    min-width: 120px;
+}
+
+.goal-prog .bar {
+    margin: 0 0 4px;
+}
+
+.pill.goal-on {
+    background: rgba(22, 163, 74, .14);
+    color: var(--inc);
+}
+
+.pill.goal-off {
+    background: rgba(100, 116, 139, .16);
+    color: var(--muted, #64748B);
+}
+
+.goal-plan {
+    margin-top: 14px;
+}
+
+.goal-plan .row-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}

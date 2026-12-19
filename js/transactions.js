@@ -38,7 +38,8 @@ const Tx = {
     App.icons();
   },
   fillCats(sel, keep) {
-    $('tCat').innerHTML = '<option value="">Pilih kategori</option>' + CATS[$('tType').value].map(c => `<option>${c}</option>`).join('');
+    const ty = $('tType').value, list = ty === 'saving' ? [...new Set([...CATS.saving, ...Store.state.goals.map(g => g.category)])] : CATS[ty]; // tabungan: termasuk tujuan buatan sendiri
+    $('tCat').innerHTML = '<option value="">Pilih kategori</option>' + list.map(c => `<option>${esc(c)}</option>`).join('');
     if (keep) $('tCat').value = keep;
   },
   open(id) {

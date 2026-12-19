@@ -228,12 +228,68 @@
     };
   }
 
+  // Urutan tujuan: angka prioritas kecil = lebih penting
+  const byPriority = (a, b) => a.priority - b.priority || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+  const sortedGoals = state => [...state.goals].sort(byPriority);
+
+  // Tujuan beserta saldo dan progress, urut prioritas
+  function goalProgress(state, today) {
+    const bal = balances(state, today);
+    return sortedGoals(state).map(g => {
+      const balance = bal.goals[g.id] || 0;
+      return {
+        id: g.id, name: g.name, category: g.category, priority: g.priority, active: g.active, target: g.target,
+        deadline: g.deadline || '', balance, remaining: Math.max(0, g.target - balance),
+        pct: g.target > 0 ? Math.max(0, Math.min(100, balance / g.target * 100)) : 0
+      };
+    });
+  }
+
+  const checkTarget = t => { if (!Number.isSafeInteger(t) || t < 0) throw new Error('Target harus bilangan bulat, nol atau lebih'); };
+  const checkDeadline = d => { if (d && !isValidDate(d)) throw new Error('Batas waktu tidak valid'); };
+
+  // Tujuan baru ditaruh di prioritas paling bawah
+  function addGoal(state, { id, name, target = 0, deadline = '', active = true }, now = new Date().toISOString()) {
+    name = String(name || '').trim();
+    if (!name) throw new Error('Nama tujuan wajib diisi');
+    if (!id || state.goals.some(g => g.id === id)) throw new Error('Tujuan dengan nama itu sudah ada; ubah lewat tombol Edit');
+    checkTarget(target); checkDeadline(deadline);
+    const s = structuredClone(state);
+    const g = { id, name, category: name, priority: s.goals.reduce((m, x) => Math.max(m, x.priority), 0) + 1, target, active: !!active, createdAt: now };
+    if (deadline) g.deadline = deadline;
+    s.goals.push(g);
+    return s;
+  }
+
+  // Ubah target, status aktif, dan batas waktu ('' menghapus batas waktu)
+  function updateGoal(state, id, patch) {
+    if (!state.goals.some(g => g.id === id)) throw new Error('Tujuan tidak ditemukan');
+    if (patch.target !== undefined) checkTarget(patch.target);
+    if (patch.deadline !== undefined) checkDeadline(patch.deadline);
+    const s = structuredClone(state), g = s.goals.find(x => x.id === id);
+    if (patch.target !== undefined) g.target = patch.target;
+    if (patch.active !== undefined) g.active = !!patch.active;
+    if (patch.deadline !== undefined) { if (patch.deadline) g.deadline = patch.deadline; else delete g.deadline; }
+    return s;
+  }
+
+  // Geser satu langkah: dir -1 = lebih penting, +1 = kurang penting. Prioritas dinomori ulang 1..n.
+  function moveGoal(state, id, dir) {
+    const order = sortedGoals(state).map(g => g.id), i = order.indexOf(id), j = i + (dir < 0 ? -1 : 1);
+    if (i < 0) throw new Error('Tujuan tidak ditemukan');
+    if (j < 0 || j >= order.length) return state;
+    [order[i], order[j]] = [order[j], order[i]];
+    const s = structuredClone(state);
+    s.goals.forEach(g => { g.priority = order.indexOf(g.id) + 1; });
+    return s;
+  }
+
   function planAllocation(state, today) {
     const bal = balances(state, today);
     let rest = bal.surplus;
     const items = [];
     state.goals.filter(g => g.active)
-      .sort((a, b) => a.priority - b.priority || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+      .sort(byPriority)
       .forEach(g => {
         const amount = Math.min(rest, g.target - (bal.goals[g.id] || 0));
         if (amount > 0) { items.push({ goalId: g.id, amount }); rest -= amount; }
@@ -266,7 +322,7 @@
     return s;
   }
 
-  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, surplusHistory, planAllocation, applyAllocation, transfer };
+  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, surplusHistory, sortedGoals, goalProgress, addGoal, updateGoal, moveGoal, planAllocation, applyAllocation, transfer };
   if (typeof module !== 'undefined') module.exports = Finance;
   else root.Finance = Finance;
 })(this);

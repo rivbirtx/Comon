@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/modal.css">
 <link rel="stylesheet" href="css/insights.css">
 <link rel="stylesheet" href="css/daily.css">
+<link rel="stylesheet" href="css/goals.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/print.css">
 </head>
@@ -30,6 +31,7 @@
       <a href="#" data-view="anggaran"><i data-ic="pie"></i>Anggaran</a>
       <a href="#" data-view="daily"><i data-ic="calendar"></i>Daily Budget</a>
       <a href="#" data-view="surplus"><i data-ic="layers"></i>Dana Sisa</a>
+      <a href="#" data-view="goals"><i data-ic="target"></i>Priority Goals</a>
       <a href="#" data-view="laporan"><i data-ic="chart"></i>Laporan</a>
       <a href="#" data-view="pengaturan"><i data-ic="gear"></i>Pengaturan</a>
     </nav>
@@ -114,6 +116,36 @@
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Dari / Ke</th><th class="r">Nominal</th><th class="r">Saldo Dana Sisa</th></tr></thead><tbody id="sfHist"></tbody></table></div></div>
     </section>
 
+    <section id="v-goals" class="view" hidden>
+      <div class="cards" id="glCards"></div>
+      <div class="card"><h3>Alokasi Dana Sisa</h3>
+        <p class="muted">Dana Sisa dibagikan ke tujuan aktif menurut prioritas (angka kecil lebih dulu) sampai target tiap tujuan terpenuhi. Lihat pratinjau sebelum diterapkan.</p>
+        <button class="btn primary" id="glPreview">Lihat Pratinjau Alokasi</button>
+        <div class="goal-plan" id="glPlan" hidden>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Prioritas</th><th>Tujuan</th><th class="r">Dialokasikan</th><th class="r">Saldo setelah</th></tr></thead><tbody id="glPlanBody"></tbody></table></div>
+          <p class="muted" id="glPlanRest"></p>
+          <div class="row-actions"><button class="btn primary" id="glApply">Terapkan Alokasi</button><button class="btn" id="glPlanCancel">Batal</button></div>
+        </div></div>
+      <div class="card"><h3>Daftar Tujuan</h3>
+        <p class="muted">Bila Dana Sisa tidak cukup menutup kelebihan belanja harian, saldo tujuan berprioritas paling rendah dipakai lebih dulu.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Prioritas</th><th>Tujuan</th><th class="r">Saldo</th><th class="r">Target</th><th>Progress</th><th>Batas waktu</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="glBody"></tbody></table></div></div>
+      <div class="card"><h3 id="glFormTitle">Tambah Tujuan</h3>
+        <div class="inline-form">
+          <label>Nama tujuan<input type="text" id="glName" maxlength="40"></label>
+          <label>Target (Rp)<input type="number" id="glTarget" min="0" step="1"></label>
+          <label>Batas waktu (opsional)<input type="date" id="glDeadline"></label>
+          <label>Status<select id="glActive"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></label>
+          <button class="btn primary" id="glSave">Tambah Tujuan</button><button class="btn" id="glCancel" hidden>Batal</button>
+        </div>
+        <p class="muted">Nama tujuan sama dengan kategori pada transaksi Tabungan, sehingga setoran dengan kategori itu masuk ke tujuan ini.</p></div>
+      <div class="card"><h3>Tarik Dana dari Tujuan</h3>
+        <div class="inline-form">
+          <label>Dari tujuan<select id="glWFrom"></select></label>
+          <label>Nominal (Rp)<input type="number" id="glWAmt" min="1" step="1"></label>
+          <button class="btn primary" id="glWBtn">Tarik ke Saldo Tersedia</button>
+        </div></div>
+    </section>
+
     <section id="v-laporan" class="view" hidden>
       <div class="card"><div class="row-h"><h3>Laporan Keuangan Bulanan</h3><div><button class="btn" id="csvBtn">Ekspor CSV</button> <button class="btn" id="printBtn">Cetak</button></div></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Arus Bersih</th><th class="r">Tabungan</th></tr></thead><tbody id="repBody"></tbody><tfoot id="repFoot"></tfoot></table></div></div>
@@ -173,6 +205,7 @@
 <script src="js/dashboard.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/surplus.js"></script>
+<script src="js/goals.js"></script>
 <script src="js/insights.js"></script>
 <script src="js/app.js"></script>
 </body>
