@@ -34,3 +34,54 @@
         display: none !important;
     }
 }
+
+/* Cetak laporan selalu terang, tanpa bayangan, dan tidak terpotong */
+@media print {
+
+    html,
+    html[data-theme=dark] {
+        --bg: #fff;
+        --card: #fff;
+        --text: #0F172A;
+        --muted: #475569;
+        --line: #CBD5E1;
+        --shadow: none;
+    }
+
+    body {
+        background: #fff;
+        color: #0F172A;
+    }
+
+    #v-laporan .card {
+        box-shadow: none;
+        border: 1px solid var(--line);
+    }
+
+    /* Tabel tidak digulir; semua kolom tercetak */
+    #v-laporan .tbl-wrap {
+        overflow: visible;
+    }
+
+    #v-laporan .tbl th,
+    #v-laporan .tbl td {
+        white-space: normal;
+    }
+
+    #v-laporan .tbl thead {
+        display: table-header-group;
+    }
+
+    #v-laporan .tbl tfoot {
+        display: table-row-group;
+    }
+
+    #v-laporan .tbl tr {
+        break-inside: avoid;
+    }
+
+    #v-laporan .card h3,
+    #v-laporan .card > .muted {
+        break-after: avoid;
+    }
+}

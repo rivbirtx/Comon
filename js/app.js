@@ -75,6 +75,7 @@ const App = {
   bind() {
     $('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); this.go(a.dataset.view); } });
     $('seeAll').onclick = e => { e.preventDefault(); this.go('transaksi'); };
+    $('dashDailyGo').onclick = e => { e.preventDefault(); this.go('daily'); };
     $('burger').onclick = () => { $('sidebar').classList.add('open'); $('scrim').classList.add('show'); };
     $('scrim').onclick = () => { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); };
     $('period').onchange = e => { this.period = e.target.value; this.render(); };

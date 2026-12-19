@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/insights.css">
 <link rel="stylesheet" href="css/daily.css">
 <link rel="stylesheet" href="css/goals.css">
+<link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/print.css">
 </head>
@@ -56,6 +57,12 @@
 
     <section id="v-dashboard" class="view">
       <div class="cards" id="cards"></div>
+      <div class="card dash-daily" id="dashDaily" hidden>
+        <div class="row-h"><h3>Anggaran Harian Hari Ini</h3><a href="#" id="dashDailyGo">Buka Daily Budget</a></div>
+        <div class="cards" id="dashDailyCards"></div>
+        <div class="bar" id="dashDailyBar"><span></span></div>
+        <p class="muted" id="dashDailyNote"></p>
+      </div>
       <div class="card"><h3>Wawasan Keuangan</h3><div class="insights" id="insights"></div></div>
       <div class="grid2">
         <div class="card"><h3>Arus Kas Bulanan</h3><div class="chart-box"><canvas id="cashChart"></canvas></div></div>
@@ -149,6 +156,9 @@
     <section id="v-laporan" class="view" hidden>
       <div class="card"><div class="row-h"><h3>Laporan Keuangan Bulanan</h3><div><button class="btn" id="csvBtn">Ekspor CSV</button> <button class="btn" id="printBtn">Cetak</button></div></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Arus Bersih</th><th class="r">Tabungan</th></tr></thead><tbody id="repBody"></tbody><tfoot id="repFoot"></tfoot></table></div></div>
+      <div class="card"><h3>Dana Sisa &amp; Penutupan Belanja Harian per Bulan</h3>
+        <p class="muted">Dana Sisa masuk dan keluar mencakup semua mutasi (sisa jatah, penutupan belanja, alokasi ke tujuan, perpindahan manual, koreksi) menurut tanggal pencatatan. Tabungan terpakai dan belum tertutup dihitung menurut tanggal hari yang ditutup.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bulan</th><th class="r">Dana Sisa Masuk</th><th class="r">Dana Sisa Keluar</th><th class="r">Tabungan Terpakai Menutup Belanja</th><th class="r">Belum Tertutup</th></tr></thead><tbody id="flowBody"></tbody><tfoot id="flowFoot"></tfoot></table></div></div>
     </section>
 
     <section id="v-pengaturan" class="view" hidden>

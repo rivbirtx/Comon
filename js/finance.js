@@ -245,6 +245,36 @@
     });
   }
 
+  // Progress tabungan dari tujuan aktif. Hanya tujuan aktif yang punya target (> 0) masuk hitungan persen;
+  // `outside` = saldo tujuan lain (nonaktif atau tanpa target) yang tidak ikut dihitung. goals = tujuan aktif, urut prioritas.
+  function savingsProgress(state, upto) {
+    const all = goalProgress(state, upto), active = all.filter(g => g.active), measured = active.filter(g => g.target > 0);
+    const balance = measured.reduce((s, g) => s + g.balance, 0), target = measured.reduce((s, g) => s + g.target, 0);
+    return {
+      balance, target, pct: target > 0 ? Math.max(0, Math.min(100, balance / target * 100)) : 0,
+      reached: target > 0 && balance >= target, outside: all.reduce((s, g) => s + g.balance, 0) - balance, goals: active
+    };
+  }
+
+  // Ringkasan per bulan (YYYY-MM, urut naik) untuk laporan.
+  // surplusIn/surplusOut: mutasi Dana Sisa dari ledger (tanggal entri, sama dengan riwayat Dana Sisa).
+  // coveredGoals/uncovered: dari closedDays menurut tanggal hari yang ditutup (sudah termasuk koreksi).
+  function monthlyFlow(state) {
+    const by = {}, row = m => by[m] || (by[m] = { month: m, surplusIn: 0, surplusOut: 0, coveredGoals: 0, uncovered: 0 });
+    surplusHistory(state).forEach(r => { const x = row(String(r.date).slice(0, 7)); if (r.delta > 0) x.surplusIn += r.delta; else x.surplusOut -= r.delta; });
+    Object.keys(state.closedDays).forEach(date => {
+      const d = state.closedDays[date], cg = d.coveredGoals || 0, un = d.uncovered || 0;
+      if (!cg && !un) return;
+      const x = row(date.slice(0, 7)); x.coveredGoals += cg; x.uncovered += un;
+    });
+    const months = Object.values(by).sort((a, b) => a.month.localeCompare(b.month));
+    const totals = months.reduce((t, m) => ({
+      surplusIn: t.surplusIn + m.surplusIn, surplusOut: t.surplusOut + m.surplusOut,
+      coveredGoals: t.coveredGoals + m.coveredGoals, uncovered: t.uncovered + m.uncovered
+    }), { surplusIn: 0, surplusOut: 0, coveredGoals: 0, uncovered: 0 });
+    return { months, totals };
+  }
+
   const checkTarget = t => { if (!Number.isSafeInteger(t) || t < 0) throw new Error('Target harus bilangan bulat, nol atau lebih'); };
   const checkDeadline = d => { if (d && !isValidDate(d)) throw new Error('Batas waktu tidak valid'); };
 
@@ -322,7 +352,7 @@
     return s;
   }
 
-  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, surplusHistory, sortedGoals, goalProgress, addGoal, updateGoal, moveGoal, planAllocation, applyAllocation, transfer };
+  const Finance = { isValidDate, dailyAllowance, budgetFor, balances, dailySpent, pendingDates, closeDays, reconcileDays, syncDays, monthlyFor, activateBudget, changeBudget, todayStatus, dayHistory, uncoveredSummary, surplusHistory, sortedGoals, goalProgress, savingsProgress, monthlyFlow, addGoal, updateGoal, moveGoal, planAllocation, applyAllocation, transfer };
   if (typeof module !== 'undefined') module.exports = Finance;
   else root.Finance = Finance;
 })(this);

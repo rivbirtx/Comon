@@ -1,0 +1,50 @@
+/* =========================================
+   DASHBOARD: PROGRESS TABUNGAN DARI TUJUAN
+   DAN ANGGARAN HARIAN HARI INI
+========================================= */
+
+.goal-mini {
+    list-style: none;
+    margin: 12px 0 8px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.goal-mini li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    font-size: 14px;
+}
+
+.goal-mini li .bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    margin: 2px 0 0;
+}
+
+.dash-daily .cards {
+    margin-bottom: 12px;
+}
+
+.dash-daily .bar {
+    margin: 4px 0 8px;
+}
+
+.dash-daily p {
+    margin: 0;
+}
+
+/* Kartu mengikuti lebar layar (css/responsive.css belum termuat, lihat catatan terbuka) */
+@media (max-width: 900px) {
+    .dash-daily .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-daily .cards {
+        grid-template-columns: 1fr;
+    }
+}
